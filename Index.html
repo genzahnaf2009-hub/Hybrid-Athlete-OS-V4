@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HAOS — Hybrid Athlete OS v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+</script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+ROOT VARIABLES — Premium Dark UI
+═══════════════════════════════════════════════════════════ */
+:root {
+--bg-base: #070a12;
+--bg-panel: rgba(255, 255, 255, 0.035);
+--bg-panel-hover: rgba(255, 255, 255, 0.07);
+--bg-sidebar: rgba(0, 0, 0, 0.55);
+--border-subtle: rgba(255, 255, 255, 0.055);
+--text-primary: #eff1f5;
+--text-secondary: #a8b2c9;
+--text-muted: #5d6a83;
+--accent-blue: #60a5fa;
+--accent-cyan: #22d3ee;
+--accent-green: #34d399;
+--accent-amber: #fbbf24;
+--accent-rose: #fb7185;
+--accent-violet: #a78bfa;
+--gradient-accent: linear-gradient(135deg, #60a5fa, #34d399);
+--gradient-warm: linear-gradient(135deg, #fbbf24, #fb923c);
+--gradient-rose: linear-gradient(135deg, #fb7185, #f43f5e);
+--gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+--radius-card: 20px;
+--radius-sm: 12px;
+--radius-xs: 8px;
+--transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+--shadow-card: 0 12px 48px rgba(0, 0, 0, 0.55);
+--shadow-glow: 0 0 60px rgba(96, 165, 250, 0.04);
+}
+
+/* ═══════════════════════════════════════════════════════════
+RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+body {
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+background: var(--bg-base);
+color: var(--text-primary);
+min-height: 100vh;
+background-image:
+radial-gradient(ellipse at 15% 10%, rgba(96, 165, 250, 0.07) 0%, transparent 50%),
+radial-gradient(ellipse at 85% 90%, rgba(52, 211, 153, 0.05) 0%, transparent 50%),
+radial-gradient(ellipse at 50% 50%, rgba(34, 211, 238, 0.02) 0%, transparent 70%);
+background-attachment: fixed;
+padding: 16px;
+-webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+width: 5px;
+height: 5px;
+}
+::-webkit-scrollbar-track {
+background: transparent;
+}
+::-webkit-scrollbar-thumb {
+background: rgba(255, 255, 255, 0.10);
+border-radius: 20px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: rgba(255, 255, 255, 0.18);
+}
+
+/* ═══════════════════════════════════════════════════════════
+APP SHELL
+═══════════════════════════════════════════════════════════ */
+.app {
+display: grid;
+grid-template-columns: 248px 1fr;
+gap: 0;
+max-width: 1440px;
+margin: 0 auto;
+min-height: calc(100vh - 32px);
+background: rgba(7, 10, 18, 0.65);
+backdrop-filter: blur(4px);
+border-radius: 28px;
+border: 1px solid var(--border-subtle);
+overflow: hidden;
+box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+/* ═══════════════════════════════════════════════════════════
+SIDEBAR
+═══════════════════════════════════════════════════════════ */
+.sidebar {
+padding: 28px 16px 24px 20px;
+background: var(--bg-sidebar);
+border-right: 1px solid var(--border-subtle);
+backdrop-filter: blur(16px);
+display: flex;
+flex-direction: column;
+gap: 4px;
+height: 100%;
+max-height: calc(100vh - 32px);
+overflow-y: auto;
+position: sticky;
+top: 0;
+}
+
+.brand {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 0 6px 22px 6px;
+border-bottom: 1px solid var(--border-subtle);
+margin-bottom: 18px;
+}
+.brand-icon {
+font-size: 28px;
+line-height: 1;
+filter: drop-shadow(0 0 20px rgba(96, 165, 250, 0.15));
+}
+.brand-group {
+display: flex;
+flex-direction: column;
+}
+.brand-text {
+font-weight: 800;
+font-size: 17px;
+letter-spacing: -0.3px;
+background: var(--gradient-accent);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.brand-sub {
+font-size: 9px;
+font-weight: 600;
+color: var(--text-muted);
+letter-spacing: 0.6px;
+text-transform: uppercase;
+-webkit-text-fill-color: var(--text-muted);
+margin-top: 1px;
+}
+
+.nav-section {
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.nav-label {
+font-size: 9px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.8px;
+color: var(--text-muted);
+padding: 8px 10px 6px 10px;
+}
+.nav-item {
+padding: 10px 14px;
+border-radius: var(--radius-sm);
+font-size: 13px;
+font-weight: 500;
+color: var(--text-secondary);
+cursor: pointer;
+transition: var(--transition);
+border: 1px solid transparent;
+display: flex;
+align-items: center;
+gap: 12px;
+background: transparent;
+letter-spacing: -0.1px;
+}
+.nav-item:hover {
+background: var(--bg-panel-hover);
+color: var(--text-primary);
+border-color: var(--border-subtle);
+transform: translateX(4px);
+}
+.nav-item.active {
+background: rgba(96, 165, 250, 0.08);
+border-color: rgba(96, 165, 250, 0.15);
+color: var(--accent-blue);
+box-shadow: inset 0 0 30px rgba(96, 165, 250, 0.02);
+}
+.nav-item .nav-icon {
+font-size: 16px;
+width: 22px;
+text-align: center;
+flex-shrink: 0;
+opacity: 0.7;
+}
+.nav-item.active .nav-icon {
+opacity: 1;
+}
+.nav-item .nav-badge {
+margin-left: auto;
+font-size: 10px;
+font-weight: 600;
+background: rgba(255, 255, 255, 0.06);
+padding: 2px 10px;
+border-radius: 40px;
+color: var(--text-muted);
+}
+.nav-item.active .nav-badge {
+background: rgba(96, 165, 250, 0.12);
+color: var(--accent-blue);
+}
+
+/* ═══════════════════════════════════════════════════════════
+MAIN CONTENT
+═══════════════════════════════════════════════════════════ */
+.main {
+padding: 28px 34px 40px 34px;
+overflow-y: auto;
+max-height: calc(100vh - 32px);
+scroll-behavior: smooth;
+}
+
+.page {
+display: none;
+animation: fadeUp 0.45s ease both;
+}
+.page.active {
+display: block;
+}
+
+@keyframes fadeUp {
+0% {
+opacity: 0;
+transform: translateY(14px);
+}
+100% {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+/* ═══════════════════════════════════════════════════════════
+HERO / HEADER
+═══════════════════════════════════════════════════════════ */
+.page-header {
+margin-bottom: 28px;
+}
+.page-header h1 {
+font-size: 24px;
+font-weight: 700;
+letter-spacing: -0.4px;
+}
+.page-header h1 span {
+background: var(--gradient-accent);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.page-header p {
+color: var(--text-secondary);
+font-size: 13px;
+margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+STATS GRID
+═══════════════════════════════════════════════════════════ */
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 14px;
+margin-bottom: 28px;
+}
+.stat-card {
+padding: 18px 20px;
+border-radius: var(--radius-sm);
+background: var(--bg-panel);
+border: 1px solid var(--border-subtle);
+transition: var(--transition);
+position: relative;
+overflow: hidden;
+}
+.stat-card:hover {
+background: var(--bg-panel-hover);
+border-color: rgba(255, 255, 255, 0.08);
+transform: translateY(-2px);
+}
+.stat-card .stat-label {
+font-size: 10px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+color: var(--text-muted);
+}
+.stat-card .stat-value {
+font-size: 30px;
+font-weight: 700;
+letter-spacing: -0.5px;
+margin-top: 4px;
+background: var(--gradient-accent);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-card .stat-value.green {
+background: linear-gradient(135deg, #34d399, #22d3ee);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-card .stat-value.amber {
+background: var(--gradient-warm);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-card .stat-value.rose {
+background: var(--gradient-rose);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-card .stat-value.violet {
+background: linear-gradient(135deg, #a78bfa, #818cf8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.stat-card .stat-sub {
+font-size: 11px;
+color: var(--text-muted);
+margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+SECTION CARDS
+═══════════════════════════════════════════════════════════ */
+.section-card {
+background: var(--gradient-card);
+border: 1px solid var(--border-subtle);
+border-radius: var(--radius-card);
+padding: 22px 26px 26px;
+margin-bottom: 24px;
+transition: var(--transition);
+}
+.section-card:hover {
+border-color: rgba(255, 255, 255, 0.07);
+}
+.section-card .section-title {
+font-size: 15px;
+font-weight: 600;
+letter-spacing: -0.2px;
+margin-bottom: 14px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.section-card .section-title .sec-icon {
+font-size: 18px;
+}
+.section-card .section-title .sec-badge {
+font-size: 9px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.4px;
+padding: 2px 12px;
+border-radius: 40px;
+background: rgba(96, 165, 250, 0.10);
+border: 1px solid rgba(96, 165, 250, 0.08);
+color: var(--accent-blue);
+margin-left: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════
+TRAINING — DAY CARDS
+═══════════════════════════════════════════════════════════ */
+.day-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+}
+@media (max-width: 900px) {
+.day-grid {
+grid-template-columns: 1fr;
+}
+.stats-grid {
+grid-template-columns: 1fr 1fr;
+}
+.app {
+grid-template-columns: 1fr;
+border-radius: 20px;
+}
+.sidebar {
+border-right: none;
+border-bottom: 1px solid var(--border-subtle);
+flex-direction: row;
+flex-wrap: nowrap;
+overflow-x: auto;
+padding: 12px 16px;
+gap: 2px;
+max-height: none;
+position: static;
+background: rgba(0, 0, 0, 0.60);
+}
+.brand {
+border-bottom: none;
+padding: 0 12px 0 0;
+margin: 0;
+flex-shrink: 0;
+border-right: 1px solid var(--border-subtle);
+}
+.brand-text {
+font-size: 14px;
+}
+.nav-item {
+padding: 8px 12px;
+font-size: 12px;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.nav-item .nav-badge {
+display: none;
+}
+.nav-label {
+display: none;
+}
+.main {
+padding: 18px 16px 28px;
+max-height: none;
+}
+.stat-card .stat-value {
+font-size: 22px;
+}
+.section-card {
+padding: 16px 18px 20px;
+}
+}
+@media (max-width: 480px) {
+body {
+padding: 8px;
+}
+.app {
+border-radius: 16px;
+}
+.stats-grid {
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+}
+.main {
+padding: 12px 10px 20px;
+}
+.stat-card {
+padding: 12px 14px;
+}
+.stat-card .stat-value {
+font-size: 18px;
+}
+.page-header h1 {
+font-size: 18px;
+}
+.day-grid {
+grid-template-columns: 1fr;
+}
+.sidebar {
+padding: 8px 10px;
+}
+.brand-text {
+font-size: 12px;
+}
+.brand-icon {
+font-size: 20px;
+}
+.nav-item {
+padding: 6px 10px;
+font-size: 11px;
+}
+.nav-item .nav-icon {
+font-size: 14px;
+width: 18px;
+}
+.section-card {
+padding: 12px 14px 16px;
+}
+.ex-item {
+padding: 6px 10px;
+min-height: 32px;
+}
+.ex-item .ex-name {
+font-size: 12px;
+}
+}
+
+/* ═══════════════════════════════════════════════════════════
+EXERCISE ITEMS
+═══════════════════════════════════════════════════════════ */
+.ex-list {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.ex-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 14px 8px 16px;
+border-radius: var(--radius-xs);
+background: rgba(255, 255, 255, 0.02);
+border: 1px solid transparent;
+transition: var(--transition);
+cursor: pointer;
+gap: 10px;
+min-height: 38px;
+}
+.ex-item:hover {
+background: var(--bg-panel-hover);
+border-color: var(--border-subtle);
+}
+.ex-item .ex-name {
+font-size: 13px;
+font-weight: 450;
+color: var(--text-secondary);
+transition: var(--transition);
+letter-spacing: -0.1px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.ex-item .ex-name .ex-load {
+font-size: 10px;
+font-weight: 500;
+color: var(--text-muted);
+background: rgba(255, 255, 255, 0.04);
+padding: 0 8px;
+border-radius: 4px;
+}
+.ex-item.done .ex-name {
+color: var(--accent-green);
+text-decoration: line-through;
+text-decoration-color: rgba(52, 211, 153, 0.25);
+}
+.ex-item .ex-check {
+width: 22px;
+height: 22px;
+border-radius: 50%;
+border: 1.5px solid var(--border-subtle);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 12px;
+transition: var(--transition);
+flex-shrink: 0;
+color: transparent;
+background: transparent;
+}
+.ex-item.done .ex-check {
+background: rgba(52, 211, 153, 0.12);
+border-color: var(--accent-green);
+color: var(--accent-green);
+box-shadow: 0 0 20px rgba(52, 211, 153, 0.05);
+}
+.ex-item .ex-check svg {
+width: 12px;
+height: 12px;
+fill: none;
+stroke: currentColor;
+stroke-width: 2.5;
+stroke-linecap: round;
+stroke-linejoin: round;
+}
+
+/* ═══════════════════════════════════════════════════════════
+ANALYTICS — CHARTS
+═══════════════════════════════════════════════════════════ */
+.chart-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 18px;
+}
+@media (max-width: 800px) {
+.chart-grid {
+grid-template-columns: 1fr;
+}
+}
+.chart-box {
+background: rgba(255, 255, 255, 0.02);
+border-radius: var(--radius-sm);
+padding: 16px 18px 12px;
+border: 1px solid var(--border-subtle);
+}
+.chart-box .chart-title {
+font-size: 12px;
+font-weight: 500;
+color: var(--text-muted);
+margin-bottom: 10px;
+letter-spacing: 0.2px;
+}
+.chart-box canvas {
+width: 100% !important;
+height: auto !important;
+max-height: 180px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+RECOVERY
+═══════════════════════════════════════════════════════════ */
+.recovery-grid {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 16px;
+}
+@media (max-width: 800px) {
+.recovery-grid {
+grid-template-columns: 1fr 1fr;
+}
+}
+@media (max-width: 480px) {
+.recovery-grid {
+grid-template-columns: 1fr;
+}
+}
+.rec-item {
+padding: 16px 18px;
+border-radius: var(--radius-sm);
+background: rgba(255, 255, 255, 0.02);
+border: 1px solid var(--border-subtle);
+text-align: center;
+}
+.rec-item .rec-value {
+font-size: 28px;
+font-weight: 700;
+letter-spacing: -0.3px;
+}
+.rec-item .rec-label {
+font-size: 11px;
+font-weight: 500;
+color: var(--text-muted);
+margin-top: 4px;
+}
+.rec-item .rec-bar {
+margin-top: 10px;
+height: 4px;
+background: rgba(255, 255, 255, 0.06);
+border-radius: 20px;
+overflow: hidden;
+}
+.rec-item .rec-bar .rec-fill {
+height: 100%;
+border-radius: 20px;
+transition: width 0.8s ease;
+width: 0%;
+}
+.rec-item .rec-bar .rec-fill.green {
+background: var(--gradient-accent);
+}
+.rec-item .rec-bar .rec-fill.amber {
+background: var(--gradient-warm);
+}
+.rec-item .rec-bar .rec-fill.rose {
+background: var(--gradient-rose);
+}
+
+/* ═══════════════════════════════════════════════════════════
+SEARCH
+═══════════════════════════════════════════════════════════ */
+.search-wrap {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 18px;
+flex-wrap: wrap;
+}
+.search-wrap input {
+flex: 1;
+min-width: 180px;
+padding: 10px 16px;
+border-radius: var(--radius-sm);
+border: 1px solid var(--border-subtle);
+background: rgba(255, 255, 255, 0.04);
+color: var(--text-primary);
+font-size: 13px;
+font-family: 'Inter', sans-serif;
+transition: var(--transition);
+outline: none;
+}
+.search-wrap input::placeholder {
+color: var(--text-muted);
+}
+.search-wrap input:focus {
+border-color: rgba(96, 165, 250, 0.25);
+background: rgba(255, 255, 255, 0.06);
+box-shadow: 0 0 30px rgba(96, 165, 250, 0.03);
+}
+.search-wrap .filter-group {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+}
+.search-wrap .filter-btn {
+padding: 6px 14px;
+border-radius: 40px;
+border: 1px solid var(--border-subtle);
+background: transparent;
+color: var(--text-muted);
+font-size: 11px;
+font-weight: 500;
+cursor: pointer;
+transition: var(--transition);
+font-family: 'Inter', sans-serif;
+}
+.search-wrap .filter-btn:hover {
+background: var(--bg-panel-hover);
+color: var(--text-secondary);
+}
+.search-wrap .filter-btn.active {
+background: rgba(96, 165, 250, 0.10);
+border-color: rgba(96, 165, 250, 0.15);
+color: var(--accent-blue);
+}
+.search-wrap .results-count {
+font-size: 12px;
+color: var(--text-muted);
+margin-left: auto;
+}
+
+.flex-between {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
+}
+.badge-done {
+font-size: 9px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.3px;
+padding: 2px 14px;
+border-radius: 40px;
+background: rgba(52, 211, 153, 0.10);
+color: var(--accent-green);
+border: 1px solid rgba(52, 211, 153, 0.08);
+}
+.text-muted {
+color: var(--text-muted);
+}
+.text-secondary {
+color: var(--text-secondary);
+}
+.mt-2 {
+margin-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar">
+<div class="brand">
+<span class="brand-icon">⚡</span>
+<div class="brand-group">
+<div class="brand-text">HAOS</div>
+<div class="brand-sub">Hybrid Athlete OS</div>
+</div>
+</div>
+<div class="nav-section">
+<div class="nav-label">Core</div>
+<div class="nav-item active" data-page="dashboard">
+<span class="nav-icon">📊</span> Dashboard
+<span class="nav-badge" id="navProgress">0%</span>
+</div>
+<div class="nav-item" data-page="training">
+<span class="nav-icon">🏋️</span> Training
+<span class="nav-badge" id="navTrainingCount">0</span>
+</div>
+<div class="nav-item" data-page="analytics">
+<span class="nav-icon">📈</span> Analytics
+</div>
+<div class="nav-item" data-page="recovery">
+<span class="nav-icon">🧘</span> Recovery
+</div>
+</div>
+<div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-subtle);">
+<div style="font-size:10px;color:var(--text-muted);padding:0 10px;letter-spacing:0.3px;">v1.0 · localStorage</div>
+</div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main" id="mainContent">
+
+<!-- PAGE: DASHBOARD -->
+<div class="page active" id="page-dashboard">
+<div class="page-header">
+<h1>Welcome back, <span>Athlete</span></h1>
+<p>Balanced concurrent generalist blueprint — zero weak links.</p>
+</div>
+<div class="stats-grid" id="statsGrid">
+<div class="stat-card">
+<div class="stat-label">Readiness</div>
+<div class="stat-value green" id="dashReadiness">100%</div>
+<div class="stat-sub">Fatigue adjusted</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Fatigue</div>
+<div class="stat-value amber" id="dashFatigue">0%</div>
+<div class="stat-sub">Training load</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Strength Index</div>
+<div class="stat-value violet" id="dashStrength">0</div>
+<div class="stat-sub">Volume × intensity</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Progress</div>
+<div class="stat-value rose" id="dashProgress">0%</div>
+<div class="stat-sub" id="dashProgressSub">0 / 0 done</div>
+</div>
+</div>
+<div class="section-card">
+<div class="section-title">
+<span class="sec-icon">📋</span> Weekly Overview
+<span class="sec-badge">7 days</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;" id="weeklyOverview"></div>
+</div>
+<div class="section-card">
+<div class="section-title"><span class="sec-icon">⚡</span> Quick Actions</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;">
+<button onclick="navigateTo('training')" style="padding:10px 24px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:rgba(255,255,255,0.04);color:var(--text-primary);font-family:Inter;font-weight:500;font-size:13px;cursor:pointer;transition:var(--transition);">🏋️ Open Training</button>
+<button onclick="navigateTo('recovery')" style="padding:10px 24px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:rgba(255,255,255,0.04);color:var(--text-primary);font-family:Inter;font-weight:500;font-size:13px;cursor:pointer;transition:var(--transition);">🧘 Recovery Hub</button>
+<button onclick="resetAll()" style="padding:10px 24px;border-radius:var(--radius-sm);border:1px solid rgba(251,113,133,0.15);background:rgba(251,113,133,0.05);color:var(--accent-rose);font-family:Inter;font-weight:500;font-size:13px;cursor:pointer;transition:var(--transition);">↺ Reset Progress</button>
+</div>
+</div>
+</div>
+
+<!-- PAGE: TRAINING -->
+<div class="page" id="page-training">
+<div class="page-header flex-between">
+<div>
+<h1>🏋️ <span>Training</span></h1>
+<p>Click any exercise to log it. Progress saves automatically.</p>
+</div>
+<span class="badge-done" id="trainingTotalBadge">0 / 0 done</span>
+</div>
+<div class="search-wrap">
+<input type="text" id="searchInput" placeholder="Search exercises..." />
+<div class="filter-group">
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="strength">Strength</button>
+<button class="filter-btn" data-filter="conditioning">Conditioning</button>
+</div>
+<span class="results-count" id="searchCount">0 exercises</span>
+</div>
+<div id="trainingContainer"></div>
+</div>
+
+<!-- PAGE: ANALYTICS -->
+<div class="page" id="page-analytics">
+<div class="page-header">
+<h1>📈 <span>Analytics</span></h1>
+<p>Strength, volume, and consistency tracking.</p>
+</div>
+<div class="chart-grid">
+<div class="chart-box"><div class="chart-title">Strength Progression</div><canvas id="strengthChart"></canvas></div>
+<div class="chart-box"><div class="chart-title">Weekly Volume</div><canvas id="volumeChart"></canvas></div>
+<div class="chart-box" style="grid-column:1/-1;"><div class="chart-title">Consistency — Daily Completion</div><canvas id="consistencyChart"></canvas></div>
+</div>
+<div class="section-card" style="margin-top:12px;">
+<div class="section-title"><span class="sec-icon">📊</span> Summary</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;" id="analyticsSummary"></div>
+</div>
+</div>
+
+<!-- PAGE: RECOVERY -->
+<div class="page" id="page-recovery">
+<div class="page-header">
+<h1>🧘 <span>Recovery</span></h1>
+<p>Manage fatigue, readiness, and recovery protocols.</p>
+</div>
+<div class="recovery-grid" id="recoveryGrid"></div>
+<div class="section-card" style="margin-top:18px;">
+<div class="section-title"><span class="sec-icon">📋</span> Recovery Protocol</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-weight:600;font-size:14px;">😴 Sleep</div>
+<div style="font-size:12px;color:var(--text-secondary);">8–10 hours</div>
+<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">⏳ 7.2h avg</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-weight:600;font-size:14px;">🥩 Protein</div>
+<div style="font-size:12px;color:var(--text-secondary);">1.6–2.2 g/kg</div>
+<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">✅ on track</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-weight:600;font-size:14px;">🔄 Deload</div>
+<div style="font-size:12px;color:var(--text-secondary);">Every 6–8 weeks</div>
+<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">📅 4 weeks until next</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-weight:600;font-size:14px;">🧘 Daily Mobility</div>
+<div style="font-size:12px;color:var(--text-secondary);">10–15 min</div>
+<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">✅ completed today</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+PROGRAM DATA — EXACT v1.0 BLUEPRINT (FIXED)
+═══════════════════════════════════════════════════════════════ */
+
+const PROGRAM = [{
+id: 'd1',
+name: 'Day 1 — Strength A',
+type: 'strength',
+groups: [{
+label: 'Main Strength',
+exercises: [
+['Back Squat', 100],
+['Bench Press', 80],
+['Romanian Deadlift', 90],
+['Weighted Pull-Up', 0],
+['Barbell Row', 70]
+]
+}, {
+label: 'Physique',
+exercises: [
+['Incline Dumbbell Press', 0],
+['Weighted Dips', 0],
+['Triceps Pushdown', 0]
+]
+}, {
+label: 'Core',
+exercises: [
+['Ab Wheel Rollout', 0]
+]
+}, {
+label: 'Sprint Performance Legs',
+exercises: [
+['Bulgarian Split Squat', 0],
+['Standing Calf Raise', 0]
+]
+}]
+}, {
+id: 'd2',
+name: 'Day 2 — Conditioning',
+type: 'conditioning',
+groups: [{
+label: 'Dynamic Warm-Up',
+exercises: [
+['Leg Swings', 0],
+['Arm Circles', 0],
+['Torso Twists', 0],
+['Hip Circles', 0],
+['Jumping Jacks', 0]
+]
+}, {
+label: 'Mobility',
+exercises: [
+['Hip Flexor Stretch', 0],
+['Thoracic Rotation', 0],
+['Deep Squat Hold', 0],
+['World\'s Greatest Stretch', 0],
+['Cat-Cow', 0]
+]
+}, {
+label: 'Balance',
+exercises: [
+['Single-Leg Stance (30s)', 0],
+['Single-Leg RDL Hold', 0],
+['Single-Leg Squat (pistol progression)', 0],
+['Balance Board / BOSU', 0]
+]
+}, {
+label: 'Coordination',
+exercises: [
+['Carioca (grapevine)', 0],
+['High Knees', 0],
+['Butt Kicks', 0],
+['Ladder Drills', 0],
+['Skip & Bounds', 0]
+]
+}, {
+label: 'Plyometrics',
+exercises: [
+['Box Jump', 0],
+['Broad Jump', 0],
+['Lateral Bounds', 0]
+]
+}, {
+label: 'Sprint Training',
+exercises: [
+['Accelerations (20-40m)', 0],
+['Hill Sprints', 0],
+['Flying Sprints', 0]
+]
+}, {
+label: 'Agility',
+exercises: [
+['Shuttle Runs', 0],
+['Cone Drills', 0],
+['Lateral Shuffle', 0]
+]
+}, {
+label: 'Reaction',
+exercises: [
+['Tennis Ball Drop Drill', 0],
+['Partner Cue Drill', 0]
+]
+}, {
+label: 'Kettlebell Power',
+exercises: [
+['Kettlebell Swing', 0],
+['Kettlebell Clean', 0],
+['Kettlebell Push Press', 0],
+['Goblet Squat', 0],
+['Kettlebell Snatch', 0],
+['Turkish Get-Up', 0],
+['Farmer Carry', 0]
+]
+}, {
+label: 'Core Stability',
+exercises: [
+['Plank', 0],
+['Side Plank', 0],
+['Dead Bug', 0],
+['Bird Dog', 0]
+]
+}, {
+label: 'Cardio & Flexibility',
+exercises: [
+['Zone 2 Cardio (45-60 min)', 0],
+['Full Body Stretching', 0]
+]
+}]
+}, {
+id: 'd3',
+name: 'Day 3 — Strength B',
+type: 'strength',
+groups: [{
+label: 'Main Strength',
+exercises: [
+['Deadlift', 120],
+['Front Squat', 85],
+['Standing Overhead Press', 60],
+['Barbell Row', 75],
+['Weighted Chin-Up', 0]
+]
+}, {
+label: 'Physique',
+exercises: [
+['Chest Supported Row', 0],
+['Barbell Curl', 0],
+['Hammer Curl', 0]
+]
+}, {
+label: 'Core',
+exercises: [
+['Hanging Leg Raise', 0]
+]
+}, {
+label: 'Sprint Performance Legs',
+exercises: [
+['Nordic Hamstring Curl', 0],
+['Tibialis Raise', 0]
+]
+}]
+}, {
+id: 'd4',
+name: 'Day 4 — Conditioning',
+type: 'conditioning',
+groups: JSON.parse(JSON.stringify(PROGRAM.find(d => d.id === 'd2').groups))
+}, {
+id: 'd5',
+name: 'Day 5 — Strength C',
+type: 'strength',
+groups: [{
+label: 'Main Strength',
+exercises: [
+['Back Squat', 102],
+['Push Press', 65],
+['Romanian Deadlift', 92],
+['Pull-Up', 0]
+]
+}, {
+label: 'Physique',
+exercises: [
+['Lateral Raise', 0],
+['Rear Delt Fly', 0],
+['Standing Calf Raise', 0]
+]
+}, {
+label: 'Core',
+exercises: [
+['Pallof Press', 0]
+]
+}, {
+label: 'Sprint Performance Legs',
+exercises: [
+['Step-Up', 0],
+['Single-Leg Romanian Deadlift', 0]
+]
+}]
+}, {
+id: 'd6',
+name: 'Day 6 — Conditioning',
+type: 'conditioning',
+groups: JSON.parse(JSON.stringify(PROGRAM.find(d => d.id === 'd2').groups))
+}, {
+id: 'd7',
+name: 'Day 7 — Maximum Strength',
+type: 'strength',
+groups: [{
+label: 'Main Lifts (No Isolation)',
+exercises: [
+['Back Squat', 110],
+['Deadlift', 140],
+['Bench Press', 85],
+['Standing Overhead Press', 65],
+['Weighted Pull-Up', 0],
+['Farmer Carry', 0]
+]
+}]
+}];
+
+/* ─── FLAT LIST FOR SEARCH ─── */
+const ALL_EXERCISES = [];
+PROGRAM.forEach(d => {
+d.groups.forEach(g => {
+g.exercises.forEach(e => {
+ALL_EXERCISES.push({ dayId: d.id, dayName: d.name, type: d.type, name: e[0],
+load: e[1] });
+});
+});
+});
+
+/* ═══════════════════════════════════════════════════════════════
+STATE
+═══════════════════════════════════════════════════════════════ */
+
+let state = JSON.parse(localStorage.getItem('haos_v1_fixed')) || { done: {}, pr: {} };
+
+function saveState() {
+localStorage.setItem('haos_v1_fixed', JSON.stringify(state));
+}
+
+function getExId(dayId, exName) {
+return dayId + '::' + exName;
+}
+
+function isDone(dayId, exName) {
+return !!state.done[getExId(dayId, exName)];
+}
+
+function toggleExercise(dayId, exName) {
+const id = getExId(dayId, exName);
+state.done[id] = !state.done[id];
+if (state.done[id]) {
+for (const d of PROGRAM) {
+if (d.id === dayId) {
+for (const g of d.groups) {
+for (const e of g.exercises) {
+if (e[0] === exName && e[1] > 0) {
+state.pr[exName] = (state.pr[exName] || 0) + e[1];
+}
+}
+}
+}
+}
+}
+saveState();
+renderAll();
+}
+
+function resetAll() {
+if (confirm('Reset all progress?')) {
+state = { done: {}, pr: {} };
+saveState();
+renderAll();
+}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+NAVIGATION
+═══════════════════════════════════════════════════════════════ */
+
+let currentPage = 'dashboard';
+
+function navigateTo(page) {
+currentPage = page;
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.getElementById('page-' + page).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+if (page === 'analytics') setTimeout(renderCharts, 100);
+document.getElementById('mainContent').scrollTop = 0;
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+el.addEventListener('click', () => navigateTo(el.dataset.page));
+});
+
+/* ═══════════════════════════════════════════════════════════════
+RENDER ENGINE
+═══════════════════════════════════════════════════════════════ */
+
+function getTotals() {
+let done = 0,
+total = 0;
+PROGRAM.forEach(d => {
+d.groups.forEach(g => {
+g.exercises.forEach(e => {
+total++;
+if (isDone(d.id, e[0])) done++;
+});
+});
+});
+return { done, total };
+}
+
+function renderAll() {
+renderDashboard();
+renderTraining();
+renderRecovery();
+renderAnalyticsSummary();
+updateNavBadges();
+}
+
+function renderDashboard() {
+const totals = getTotals();
+const pct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
+const fatigue = Math.min(80, Math.round(totals.done * 1.8));
+const readiness = Math.max(20, 100 - fatigue);
+const strengthIdx = Math.round(totals.done * 4.2);
+
+document.getElementById('dashReadiness').textContent = readiness + '%';
+document.getElementById('dashFatigue').textContent = fatigue + '%';
+document.getElementById('dashStrength').textContent = strengthIdx;
+document.getElementById('dashProgress').textContent = pct + '%';
+document.getElementById('dashProgressSub').textContent = totals.done + ' / ' + totals.total + ' done';
+
+const container = document.getElementById('weeklyOverview');
+container.innerHTML = PROGRAM.map(d => {
+let done = 0,
+total = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { total++;
+if (isDone(d.id, e[0])) done++; }));
+const p = total ? Math.round((done / total) * 100) : 0;
+return `
+<div style="padding:12px 14px;border-radius:var(--radius-xs);background:rgba(255,255,255,0.02);border:1px solid var(--border-subtle);">
+<div style="font-size:12px;font-weight:500;color:var(--text-secondary);">${d.name}</div>
+<div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+<div style="flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:20px;overflow:hidden;">
+<div style="height:100%;width:${p}%;background:var(--gradient-accent);border-radius:20px;transition:width 0.6s;"></div>
+</div>
+<span style="font-size:12px;font-weight:500;color:var(--text-muted);">${p}%</span>
+</div>
+</div>
+`;
+}).join('');
+}
+
+let trainingFilter = 'all';
+let searchQuery = '';
+
+function renderTraining() {
+const container = document.getElementById('trainingContainer');
+const totals = getTotals();
+document.getElementById('trainingTotalBadge').textContent = totals.done + ' / ' + totals.total + ' done';
+
+let filtered = PROGRAM.filter(d => {
+if (trainingFilter === 'all') return true;
+return d.type === trainingFilter;
+});
+
+let html = '<div class="day-grid">';
+filtered.forEach(d => {
+let dayDone = 0,
+dayTotal = 0;
+let groupsHtml = d.groups.map(g => {
+let exHtml = g.exercises.map(e => {
+dayTotal++;
+const done = isDone(d.id, e[0]);
+if (done) dayDone++;
+const loadStr = e[1] > 0 ? `<span class="ex-load">${e[1]}kg</span>` : '';
+const match = searchQuery.trim().toLowerCase();
+if (match && !e[0].toLowerCase().includes(match)) return '';
+return `
+<div class="ex-item ${done?'done':''}" onclick="toggleExercise('${d.id}','${e[0]}')">
+<span class="ex-name">${e[0]} ${loadStr}</span>
+<span class="ex-check">${done ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</span>
+</div>
+`;
+}).filter(x => x).join('');
+if (!exHtml) return '';
+return `
+<div style="margin-top:8px;">
+<div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-muted);padding:4px 0 6px 0;">${g.label}</div>
+<div class="ex-list">${exHtml}</div>
+</div>
+`;
+}).filter(x => x).join('');
+
+const pct = dayTotal ? Math.round((dayDone / dayTotal) * 100) : 0;
+html += `
+<div class="section-card" style="margin-bottom:0;">
+<div class="section-title" style="margin-bottom:6px;">
+<span>${d.name}</span>
+<span style="font-size:11px;font-weight:500;color:var(--text-muted);margin-left:auto;">${dayDone}/${dayTotal} · ${pct}%</span>
+</div>
+${groupsHtml || '<div style="color:var(--text-muted);font-size:13px;padding:12px 0;">No matching exercises</div>'}
+</div>
+`;
+});
+html += '</div>';
+container.innerHTML = html;
+
+const visible = container.querySelectorAll('.ex-item').length;
+document.getElementById('searchCount').textContent = visible + ' exercises';
+}
+
+function renderRecovery() {
+const totals = getTotals();
+const fatigue = Math.min(80, Math.round(totals.done * 1.8));
+const readiness = Math.max(20, 100 - fatigue);
+const strengthIdx = Math.round(totals.done * 4.2);
+const pct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
+
+document.getElementById('recoveryGrid').innerHTML = `
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-green);">${readiness}%</div>
+<div class="rec-label">Readiness</div>
+<div class="rec-bar"><div class="rec-fill green" style="width:${readiness}%;"></div></div>
+</div>
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-amber);">${fatigue}%</div>
+<div class="rec-label">Fatigue Load</div>
+<div class="rec-bar"><div class="rec-fill amber" style="width:${fatigue}%;"></div></div>
+</div>
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-violet);">${strengthIdx}</div>
+<div class="rec-label">Strength Index</div>
+<div class="rec-bar"><div class="rec-fill" style="width:${Math.min(100,strengthIdx)}%;background:linear-gradient(135deg,#a78bfa,#818cf8);"></div></div>
+</div>
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-rose);">${pct}%</div>
+<div class="rec-label">Program Completion</div>
+<div class="rec-bar"><div class="rec-fill rose" style="width:${pct}%;"></div></div>
+</div>
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-blue);">${totals.done}</div>
+<div class="rec-label">Exercises Logged</div>
+<div class="rec-bar"><div class="rec-fill" style="width:${Math.min(100,(totals.done/totals.total)*100)}%;background:var(--gradient-accent);"></div></div>
+</div>
+<div class="rec-item">
+<div class="rec-value" style="color:var(--accent-cyan);">${Object.keys(state.pr).length}</div>
+<div class="rec-label">PRs Tracked</div>
+<div class="rec-bar"><div class="rec-fill" style="width:${Math.min(100,Object.keys(state.pr).length*8)}%;background:linear-gradient(135deg,#22d3ee,#06b6d4);"></div></div>
+</div>
+`;
+}
+
+function renderAnalyticsSummary() {
+const totals = getTotals();
+const container = document.getElementById('analyticsSummary');
+let strengthDone = 0,
+totalStrength = 0,
+condDone = 0,
+totalCond = 0;
+PROGRAM.forEach(d => {
+d.groups.forEach(g => {
+g.exercises.forEach(e => {
+if (d.type === 'strength') { totalStrength++; if (isDone(d.id, e[0]))
+strengthDone++; } else { totalCond++; if (isDone(d.id, e[0]))
+condDone++; }
+});
+});
+});
+container.innerHTML = `
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-size:11px;color:var(--text-muted);">Strength</div>
+<div style="font-size:20px;font-weight:700;">${strengthDone}/${totalStrength}</div>
+<div style="font-size:11px;color:var(--text-secondary);">${totalStrength ? Math.round((strengthDone/totalStrength)*100) : 0}%</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-size:11px;color:var(--text-muted);">Conditioning</div>
+<div style="font-size:20px;font-weight:700;">${condDone}/${totalCond}</div>
+<div style="font-size:11px;color:var(--text-secondary);">${totalCond ? Math.round((condDone/totalCond)*100) : 0}%</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-size:11px;color:var(--text-muted);">PR Count</div>
+<div style="font-size:20px;font-weight:700;">${Object.keys(state.pr).length}</div>
+</div>
+<div style="padding:12px 16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">
+<div style="font-size:11px;color:var(--text-muted);">Total Load</div>
+<div style="font-size:20px;font-weight:700;">${Object.values(state.pr).reduce((a,b) => a + b, 0)}kg</div>
+</div>
+`;
+}
+
+function updateNavBadges() {
+const totals = getTotals();
+const pct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
+document.getElementById('navProgress').textContent = pct + '%';
+document.getElementById('navTrainingCount').textContent = totals.done;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+CHARTS
+═══════════════════════════════════════════════════════════════ */
+
+let chartsInitialized = false;
+let strengthChartInstance, volumeChartInstance, consistencyChartInstance;
+
+function renderCharts() {
+if (typeof Chart === 'undefined') return;
+if (!chartsInitialized) { initCharts();
+chartsInitialized = true; } else updateCharts();
+}
+
+function initCharts() {
+const days = PROGRAM.map(d => d.name.replace('Day ', 'D'));
+const strengthData = PROGRAM.map(d => {
+let total = 0,
+done = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { total++;
+if (isDone(d.id, e[0])) done++; }));
+return total ? Math.round((done / total) * 100) : 0;
+});
+const volumeData = PROGRAM.map(d => {
+let vol = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { if (isDone(d.id, e[0]) && e[1] > 0) vol +=
+e[1]; }));
+return vol;
+});
+const consistencyData = PROGRAM.map(d => {
+let done = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { if (isDone(d.id, e[0])) done++; }));
+return done;
+});
+
+strengthChartInstance = new Chart(document.getElementById('strengthChart'), {
+type: 'line',
+data: { labels: days, datasets: [{ label: 'Completion %', data: strengthData,
+borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.06)', fill: true,
+tension: 0.3, pointBackgroundColor: '#60a5fa', borderWidth: 2.5 }] },
+options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } },
+scales: { y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.04)' },
+ticks: { color: '#5d6a83' } }, x: { grid: { display: false },
+ticks: { color: '#5d6a83', font: { size: 9 } } } } }
+});
+
+volumeChartInstance = new Chart(document.getElementById('volumeChart'), {
+type: 'bar',
+data: { labels: days, datasets: [{ label: 'Volume (kg)', data: volumeData,
+backgroundColor: 'rgba(52,211,153,0.25)', borderColor: '#34d399', borderWidth: 1.5,
+borderRadius: 4 }] },
+options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } },
+scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' },
+ticks: { color: '#5d6a83' } }, x: { grid: { display: false },
+ticks: { color: '#5d6a83', font: { size: 9 } } } } }
+});
+
+consistencyChartInstance = new Chart(document.getElementById('consistencyChart'), {
+type: 'bar',
+data: { labels: days, datasets: [{ label: 'Exercises Done', data: consistencyData,
+backgroundColor: 'rgba(167,139,250,0.20)', borderColor: '#a78bfa', borderWidth: 1.5,
+borderRadius: 4 }] },
+options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } },
+scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' },
+ticks: { color: '#5d6a83', stepSize: 1 } }, x: { grid: { display: false },
+ticks: { color: '#5d6a83', font: { size: 9 } } } } }
+});
+}
+
+function updateCharts() {
+if (!strengthChartInstance) return;
+const days = PROGRAM.map(d => d.name.replace('Day ', 'D'));
+const strengthData = PROGRAM.map(d => {
+let total = 0,
+done = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { total++;
+if (isDone(d.id, e[0])) done++; }));
+return total ? Math.round((done / total) * 100) : 0;
+});
+const volumeData = PROGRAM.map(d => {
+let vol = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { if (isDone(d.id, e[0]) && e[1] > 0) vol +=
+e[1]; }));
+return vol;
+});
+const consistencyData = PROGRAM.map(d => {
+let done = 0;
+d.groups.forEach(g => g.exercises.forEach(e => { if (isDone(d.id, e[0])) done++; }));
+return done;
+});
+strengthChartInstance.data.datasets[0].data = strengthData;
+strengthChartInstance.update();
+volumeChartInstance.data.datasets[0].data = volumeData;
+volumeChartInstance.update();
+consistencyChartInstance.data.datasets[0].data = consistencyData;
+consistencyChartInstance.update();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+SEARCH & FILTER EVENTS
+═══════════════════════════════════════════════════════════════ */
+
+document.getElementById('searchInput').addEventListener('input', function() {
+searchQuery = this.value;
+renderTraining();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+btn.addEventListener('click', function() {
+document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+this.classList.add('active');
+trainingFilter = this.dataset.filter;
+renderTraining();
+});
+});
+
+/* ═══════════════════════════════════════════════════════════════
+INIT
+═══════════════════════════════════════════════════════════════ */
+
+window.toggleExercise = toggleExercise;
+window.navigateTo = navigateTo;
+window.resetAll = resetAll;
+
+renderAll();
+
+setTimeout(() => {
+if (typeof Chart !== 'undefined') {
+initCharts();
+chartsInitialized = true;
+}
+}, 300);
+
+console.log('⚡ HAOS v1.0 (FIXED) loaded — blueprint matched exactly.');
+console.log('📊 Progress:', getTotals());
+</script>
+</body>
+</html>
